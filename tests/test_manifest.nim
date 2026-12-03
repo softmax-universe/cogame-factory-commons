@@ -131,7 +131,7 @@ block hostedLlmNeedsNoSecret:
     "game.runnable.env is an object"
   check gameEnv{"COWORLD_LLM_ENABLED"}.getStr() == "true",
     "game.runnable.env sets COWORLD_LLM_ENABLED=true for server-side inference"
-  check gameEnv{"COWORLD_LLM_MODEL"}.getStr() == "anthropic/claude-haiku-4.5",
+  check gameEnv{"COWORLD_LLM_MODEL"}.getStr() == "anthropic/claude-haiku-5.5",
     "game.runnable.env sets default COWORLD_LLM_MODEL"
   doAssert gameEnv{"ANTHROPIC_API_KEY_URI"}.isNil,
     "hosted LLM uses the platform sidecar without provider secrets"
@@ -257,7 +257,7 @@ block playersAndCertificationAgree:
     "native model player declares an env object"
   check firstEnv{"COWORLD_LLM_ENABLED"}.getStr() == "true",
     "native model player sets COWORLD_LLM_ENABLED=true"
-  check firstEnv{"COWORLD_LLM_MODEL"}.getStr() == "anthropic/claude-haiku-4.5",
+  check firstEnv{"COWORLD_LLM_MODEL"}.getStr() == "anthropic/claude-haiku-5.5",
     "native model player sets default COWORLD_LLM_MODEL"
   check not firstEnv.hasKey("PLAYER_SCRIPTED"),
     "native model player must not set PLAYER_SCRIPTED"
