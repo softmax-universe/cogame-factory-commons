@@ -13,6 +13,8 @@ Observed.
 
 The [CI workflow](../../.github/workflows/ci.yml) checks the debug-mode Nim suites and training tools on every pull request, including forks, and after a push to main. Inspect the required GitHub Actions `test` with `gh pr checks <PR>`. Review proposed workflow changes before approving a fork run. GitHub workflow approvals and Namespace runner configuration govern access to trusted runners.
 
+Main uses a protected PR check without a merge queue. The required `test` covers the debug suites and training tools. The Nim toolchain and compiler caches are used by this CI job only. Publication runs a fresh build on the trusted dispatch from the selected revision using the Dockerfile's pinned Nim and nimby versions and `nimby.lock`. The release workflow does not consume PR caches or promote qualification artifacts. Keep real releases on the certification path.
+
 ## Full qualification, publication and league submission each require a manual dispatch.
 
 Observed.
