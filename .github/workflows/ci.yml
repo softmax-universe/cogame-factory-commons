@@ -192,7 +192,7 @@ jobs:
             exit 1; }
 
       - name: Build image
-        run: docker build --platform=linux/amd64 -t "${IMAGE}:ci" .
+        run: docker buildx build --load --platform=linux/amd64 -t "${IMAGE}:ci" .
 
       - name: Raw-Docker episode smoke
         # SMOKE_SLUG is passed explicitly so the workflow's SLUG is the single
