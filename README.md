@@ -147,7 +147,7 @@ The tests are the design note's own enforcement:
 | test | what it pins |
 |---|---|
 | `tests/test_sim.nim` | every rule in the ten numbered steps, one at a time, plus cube conservation and determinism. |
-| `tests/test_baseline.nim` | bounded, legal orders over 12 seeds × 4 variants × 6 seat mixes, with the board invariants checked every tick. |
+| `tests/test_baseline.nim` | bounded, legal orders and per-tick board invariants across four variants and six seat mixes. Debug runs one seed per case. Release qualification runs all 12 seeds for baseline and feasibility checks. |
 | `tests/test_feasibility.nim` | the economy: gates (a)–(e). A constant change that breaks the dilemma fails **here**, with the repair ladder in the failure message. |
 | `tests/test_replay.nim` | an end-to-end episode, then a strict-UTF-8 re-read of the bytes — including full-cap multi-byte `say`/`notes`. |
 | `tests/test_llm.nim` | strict JSON parsing, no-retry failure attribution, and that **one batch carries every open seat**. |
