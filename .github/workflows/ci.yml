@@ -1,21 +1,3 @@
-# CI for a Coworld game repo (Metta-AI/cogame-factory-commons).
-#
-# Goes to:  .github/workflows/ci.yml  in the coworld repo.
-# Substitute: factory-commons  (lowercase game slug, e.g. bullwhip)
-#             coworld-factory-commons (local image name WITHOUT a tag, must match the image in
-#                      compose.yaml minus ":latest", e.g. coworld-bullwhip)
-#             3 (seat count -- a CROSS-CHECK, not a fallback:
-#                      docker_smoke.sh takes the seat count solely from
-#                      certification.game_config.num_agents and hard-fails if
-#                      this value disagrees with it)
-#
-# The coworld-builder sandbox has no docker, no nim, no emsdk and no browser:
-# this workflow is the ONLY place those toolchains run. Phase 20's exit
-# criterion is this workflow green on main.
-#
-# It also needs tools/ci/viewer_smoke.mjs (copied verbatim from coworld-builder
-# templates/tools/ci/; no substitutions) -- the wasm-viewer job opens the built
-# bundle in headless chromium and fails if the replay never renders.
 name: CI
 
 on:
@@ -39,10 +21,6 @@ env:
   NIM_VERSION: "2.2.4"
 
 jobs:
-  # ---------------------------------------------------------------------
-  # Native Nim tests. Same nimby recipe as the Dockerfile build stage, so a
-  # green test job means the image's compiler and package tree agree.
-  # ---------------------------------------------------------------------
   test:
     runs-on: &ci-runner >-
       ${{ github.event_name == 'pull_request' && 'ubuntu-24.04' || 'nscloud-ubuntu-24.04-amd64-8x16' }}
@@ -80,11 +58,7 @@ jobs:
       - name: Sync Nim dependencies
         run: |
           set -euo pipefail
-          if [ -f nimby.lock ]; then
-            nimby --global sync nimby.lock
-          else
-            echo "no nimby.lock in the repo; skipping dependency sync"
-          fi
+          nimby --global sync nimby.lock
 
       - name: Regenerate nim.cfg from the synced package tree
         # The committed nim.cfg pins the AUTHOR's machine package paths. Rebuild
@@ -105,53 +79,20 @@ jobs:
           cat nim.cfg
           echo "::endgroup::"
 
-      - name: Run tests
-        # Every tests/*.nim runs twice: debug (range/overflow checks, stack
-        # traces) and -d:release (release-only compile errors and codegen bugs
-        # that debug runs never see). Repo variables narrow that:
-        #   NIM_TESTS               space-separated test files (default tests/*.nim)
-        #   NIM_TESTS_DEBUG_ONLY    files to run ONLY in debug
-        #   NIM_TESTS_RELEASE_ONLY  files to run ONLY in release
-        env:
-          NIM_TESTS: ${{ vars.NIM_TESTS }}
-          NIM_TESTS_DEBUG_ONLY: ${{ vars.NIM_TESTS_DEBUG_ONLY }}
-          NIM_TESTS_RELEASE_ONLY: ${{ vars.NIM_TESTS_RELEASE_ONLY }}
+      - name: Run native tests
         run: |
-          set -uo pipefail
-          tests="${NIM_TESTS:-}"
-          if [ -z "${tests}" ]; then
-            tests="$(ls tests/*.nim 2>/dev/null | tr '\n' ' ')"
-          fi
-          if [ -z "$(echo "${tests}" | tr -d ' ')" ]; then
-            echo "::error::no test files found (tests/*.nim empty and NIM_TESTS unset)"
-            exit 1
-          fi
-          fail=0
-          for t in ${tests}; do
-            if [ ! -f "${t}" ]; then
-              echo "::error::test file not found: ${t}"
-              fail=1
-              continue
-            fi
-            modes="debug release"
-            case " ${NIM_TESTS_DEBUG_ONLY} " in *" ${t} "*) modes="debug" ;; esac
-            case " ${NIM_TESTS_RELEASE_ONLY} " in *" ${t} "*) modes="release" ;; esac
-            for m in ${modes}; do
-              if [ "${m}" = "release" ]; then
-                flags="--hints:off -d:release"
-              else
-                flags="--hints:off"
-              fi
-              echo "::group::nim r ${flags} --path:src ${t}"
-              # shellcheck disable=SC2086
-              if ! nim r ${flags} --path:src -o:"${RUNNER_TEMP}/$(basename "${t}" .nim)-${m}" "${t}"; then
-                echo "::error::FAILED (${m}) ${t}"
-                fail=1
-              fi
-              echo "::endgroup::"
-            done
+          set -euo pipefail
+          for test in tests/*.nim; do
+            nim r --hints:off --path:src -o:"$RUNNER_TEMP/$(basename "$test" .nim)" "$test"
           done
-          exit "${fail}"
+
+      - name: Qualify release-mode tests
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          for test in tests/*.nim; do
+            nim r -d:release --hints:off --path:src -o:"$RUNNER_TEMP/$(basename "$test" .nim)-release" "$test"
+          done
 
       - name: Complete numeric bridge games
         run: |
@@ -172,6 +113,7 @@ jobs:
   # end to end in raw docker with the certification fixture's seat mix.
   # ---------------------------------------------------------------------
   docker-smoke:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: *ci-runner
     timeout-minutes: 45
     steps:

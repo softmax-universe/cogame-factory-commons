@@ -56,3 +56,6 @@ RUN nim c -d:emscripten replay-viewer/factory_commons_replay.nim && \
   test -f replay-viewer/dist/art/lockerroom/bg.jpg && \
   test -f replay-viewer/dist/art/lockerroom/red_1.webp && \
   test -f replay-viewer/dist/art/lockerroom/yellow_6.webp
+
+FROM scratch AS static-replay-viewer
+COPY --from=replay-viewer-builder /workspace/factory_commons/replay-viewer/dist/ /

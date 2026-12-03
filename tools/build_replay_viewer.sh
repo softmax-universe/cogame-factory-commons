@@ -29,31 +29,13 @@ fi
 rm -rf "${output_dir}"
 mkdir -p "${output_dir}"
 
-image_tag="coworld-factory-commons-replay-viewer-build:$$"
-container_id=""
-cleanup() {
-  if [[ -n "${container_id}" ]]; then
-    docker rm "${container_id}" >/dev/null 2>&1 || true
-  fi
-  docker image rm "${image_tag}" >/dev/null 2>&1 || true
-}
-trap cleanup EXIT
-
-build_args=(
-  --platform linux/amd64
-  --file "${repo_dir}/Dockerfile.replay-viewer"
-  --target replay-viewer-builder
-  --tag "${image_tag}"
-  "${repo_dir}"
-)
+# The local exporter writes only the files from the scratch output stage.
+build=(docker build)
 if docker buildx version >/dev/null 2>&1; then
-  docker buildx build --load "${build_args[@]}"
-else
-  # Docker Desktop installations without the buildx plugin still honor the
-  # explicit amd64 platform through their Linux VM. CI installs Buildx above.
-  docker build "${build_args[@]}"
+  build=(docker buildx build)
 fi
-container_id="$(docker create --platform linux/amd64 "${image_tag}")"
-docker cp "${container_id}:/workspace/factory_commons/replay-viewer/dist/." "${output_dir}"
+DOCKER_BUILDKIT=1 "${build[@]}" --platform linux/amd64 \
+  --file "${repo_dir}/Dockerfile.replay-viewer" --target static-replay-viewer \
+  --output "type=local,dest=${output_dir}" "${repo_dir}"
 
 test -f "${output_dir}/index.html"
