@@ -82,17 +82,15 @@ jobs:
       - name: Run native tests
         run: |
           set -euo pipefail
-          for test in tests/*.nim; do
-            nim r --hints:off --path:src -o:"$RUNNER_TEMP/$(basename "$test" .nim)" "$test"
-          done
+          printf '%s\0' tests/*.nim | xargs -0 -n 1 -P 2 \
+            nim r --hints:off --path:src --outdir:"$RUNNER_TEMP"
 
       - name: Qualify release-mode tests
         if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
-          for test in tests/*.nim; do
-            nim r -d:release --hints:off --path:src -o:"$RUNNER_TEMP/$(basename "$test" .nim)-release" "$test"
-          done
+          printf '%s\0' tests/*.nim | xargs -0 -n 1 -P 2 \
+            nim r -d:release --hints:off --path:src --outdir:"$RUNNER_TEMP"
 
       - name: Complete numeric bridge games
         run: |
