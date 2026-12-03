@@ -97,6 +97,12 @@ The three baselines are `steward`, `stripper` (the exploiter) and `freerider`
 (the camper). `steward` and `stripper` are the league fillers, so every
 champion is graded in a room that contains both a defector and a cooperator.
 
+## CI and releases
+
+Pull requests run the Nim tests, Docker episode and headless replay checks on GitHub-hosted Ubuntu. Main and manually dispatched CI run the same checks on Namespace. Maintainers can dispatch CI on a trusted branch to verify Namespace changes before merging. Submitting a player and publishing a Coworld are separate manual workflows.
+
+This repository accepts public contributions. The CI selector routes jobs by event. GitHub workflow approvals and the Namespace runner configuration govern which runners a proposed workflow can access. Review workflow changes before approving external runs.
+
 ## Layout
 
 | path | what |

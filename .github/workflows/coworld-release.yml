@@ -69,7 +69,7 @@ env:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: nscloud-ubuntu-24.04-amd64-8x16
     timeout-minutes: 120
     steps:
       # `runner.*` is a STEP-level context: GitHub rejects the whole workflow
