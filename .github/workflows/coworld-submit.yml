@@ -47,7 +47,7 @@ env:
 
 jobs:
   submit:
-    runs-on: ubuntu-latest
+    runs-on: nscloud-ubuntu-24.04-amd64-4x8
     timeout-minutes: 30
     steps:
       # `runner.*` is a STEP-level context: in a workflow- or job-level `env:`

@@ -24,6 +24,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -41,7 +44,8 @@ jobs:
   # green test job means the image's compiler and package tree agree.
   # ---------------------------------------------------------------------
   test:
-    runs-on: ubuntu-latest
+    runs-on: &ci-runner >-
+      ${{ github.event_name == 'pull_request' && 'ubuntu-24.04' || 'nscloud-ubuntu-24.04-amd64-8x16' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -168,7 +172,7 @@ jobs:
   # end to end in raw docker with the certification fixture's seat mix.
   # ---------------------------------------------------------------------
   docker-smoke:
-    runs-on: ubuntu-latest
+    runs-on: *ci-runner
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -188,7 +192,7 @@ jobs:
             exit 1; }
 
       - name: Build image
-        run: docker build --platform=linux/amd64 -t "${IMAGE}:ci" .
+        run: docker buildx build --load --platform=linux/amd64 -t "${IMAGE}:ci" .
 
       - name: Raw-Docker episode smoke
         # SMOKE_SLUG is passed explicitly so the workflow's SLUG is the single
@@ -219,7 +223,7 @@ jobs:
   # container (Dockerfile.replay-viewer) because the runner has no emcc.
   # ---------------------------------------------------------------------
   wasm-viewer:
-    runs-on: ubuntu-24.04
+    runs-on: *ci-runner
     timeout-minutes: 45
     # The bundle is EXECUTED here, not merely built, and it is executed against
     # the replay docker-smoke just produced -- hence the dependency.
