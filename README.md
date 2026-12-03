@@ -99,9 +99,7 @@ champion is graded in a room that contains both a defector and a cooperator.
 
 ## CI and releases
 
-Pull requests run the native Nim tests and training-tool checks on GitHub-hosted Ubuntu. Main runs those checks on Namespace. To qualify a trusted revision before a release, run `gh workflow run ci.yml --ref <branch>`. This also runs the suite in release mode, plays a real Docker episode, and checks its replay and renderer fixture in headless Chromium on Namespace. The run retains the episode, static viewer, and browser evidence as artifacts. Submitting a player and publishing a Coworld are separate manual workflows.
-
-This repository accepts public contributions. The CI selector routes jobs by event. GitHub workflow approvals and the Namespace runner configuration govern which runners a proposed workflow can access. Review workflow changes before approving external runs.
+Public PRs run the Nim and training-tool checks on GitHub-hosted Ubuntu. To qualify a trusted revision on Namespace, run `gh workflow run ci.yml --ref <trusted-branch>`. See the [CI and publication contract](.contracts/ci-and-publication/CONTRACT.md) for runner boundaries, qualification evidence, manual publication and league submission.
 
 ## Layout
 
@@ -131,8 +129,7 @@ This repository accepts public contributions. The CI selector routes jobs by eve
 
 ## Building and testing
 
-The sandbox that wrote this repo has no Docker, no Nim and no emsdk: **`ci.yml`
-is the harness.** Locally:
+Run the native tests, Docker episode and viewer build locally with these commands.
 
 ```bash
 nimby use 2.2.4 && nimby --global sync nimby.lock
