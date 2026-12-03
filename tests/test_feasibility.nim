@@ -19,11 +19,10 @@ template check(condition: untyped, message: string) =
     echo "FAIL: ", message
     quit(1)
 
-## As in tests/test_baseline.nim: the full 12-seed sweep in release, a quarter
-## of it in the (much slower) debug pass. Seeds label episodes rather than vary
-## them — no rule in the ten numbered steps draws.
+## Debug checks each deterministic economy scenario once. Release qualification
+## evaluates the design thresholds across all 12 seeds.
 const
-  Seeds = when defined(release): 12 else: 3
+  Seeds = when defined(release): 12 else: 1
   Variants: array[4, string] = [
     "factory-commons", "either-or", "fragile-plant", "abundant-feed"]
 
